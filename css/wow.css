@@ -1,0 +1,59 @@
+/* Клубок с ниткой, глаза на NDA-карточках, веер концептов. Работает только вместе с .anim */
+
+/* ---------- Нитка и клубок ---------- */
+.page { position: relative; }
+.thread { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none; }
+.thread path, .thread polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.thread .y1 { stroke: #5a7d12; }
+.thread .y2 { stroke: #9cc438; stroke-linecap: butt; }
+.yarn { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; will-change: transform; }
+.yarn img { width: 100%; height: 100%; }
+.has-thread :is(.profile, .work, .bio, .how, .role, .tools, .concepts__head, .themes, .tape) { z-index: 2; }
+.has-thread :is(.work, .bio, .how, .role, .tools, .concepts__head, .themes, .tape) { position: relative; }
+/* пока клубок в пути, на картинке у шпица его нет */
+.dogbox { position: relative; }
+.dogbox .bio__dog { margin: 0; }
+.dogbox::after { content: ""; position: absolute; left: 2.083%; top: 71.103%; width: 16.146%; aspect-ratio: 124 / 120; background: url(../assets/img/friends-gap.webp) 0 0 / 100% 100%; }
+.dogbox.is-home::after { opacity: 0; }
+.dogbox.is-home .dogpic { animation: hop .7s cubic-bezier(.3,1.3,.5,1); }
+@keyframes hop { 0%, 100% { translate: 0 0; rotate: 0deg; } 30% { translate: 0 -5%; rotate: -1.5deg; } 60% { translate: 0 0; rotate: 1deg; } }
+
+/* ---------- Глаза ---------- */
+.eye { position: absolute; left: 58.2%; top: 65.95%; width: 17.9%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #fff; }
+.eye svg { display: block; width: 100%; height: 100%; }
+.eye__open, .eye__shut { transform-box: view-box; transform-origin: 60px 62px; transition: transform .22s cubic-bezier(.3,1.2,.5,1), opacity .1s; }
+.eye__shut { opacity: 0; transform: translateY(-5px); }
+.eye.is-shut .eye__open { transform: scaleY(.06); opacity: 0; }
+.eye.is-shut .eye__shut { opacity: 1; transform: none; transition-delay: .09s; }
+.eye__ball { transition: transform .12s ease-out; }
+
+/* ---------- Веер концептов ---------- */
+.tape.is-run { overflow: visible; }
+.tape.is-run li { will-change: transform; backface-visibility: hidden; }
+
+/* Логотип: линия прорисовывается одним движением при загрузке и при наведении на имя */
+@keyframes logo-draw { from { stroke-dashoffset: 1; opacity: 0; } 4% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes logo-again { from { stroke-dashoffset: 1; opacity: 0; } 4% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+.anim .logo path { stroke-dasharray: 1 1.2; animation: logo-draw .9s cubic-bezier(.6,0,.2,1) .35s backwards; }
+@media (hover: hover) { .anim .profile__name:hover .logo path { animation: logo-again .8s cubic-bezier(.6,0,.2,1) backwards; } }
+
+/* Живые экраны концептов: видео лежит поверх картинки и проявляется, когда заиграло */
+.tape li { position: relative; }
+.tape video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: calc(40.3 * var(--u)); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.tape video.is-on { opacity: 1; }
+.tape li::after { content: ""; position: absolute; inset: 0; border-radius: calc(40.3 * var(--u)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18); pointer-events: none; }
+@media (max-width: 699px) { .tape video { border-radius: calc(31 * var(--u)); } .tape li::after { border-radius: calc(31 * var(--u)); } }
+
+/* Дымка у нижнего края экрана: всё, что выезжает снизу, сначала размыто и проясняется при прокрутке.
+   В конце страницы уезжает вниз (сдвиг --mist в js/main.js): прозрачность менять нельзя, она выключает размытие. */
+.mist { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; height: var(--mist-h); pointer-events: none; transform: translateY(var(--mist, 0)); }
+.mist i { position: absolute; inset: 0; }
+.mist i:nth-child(1) { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); -webkit-mask-image: linear-gradient(transparent 0%, #000 14%, #000 42%, transparent 56%); mask-image: linear-gradient(transparent 0%, #000 14%, #000 42%, transparent 56%); }
+.mist i:nth-child(2) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); -webkit-mask-image: linear-gradient(transparent 14%, #000 28%, #000 56%, transparent 70%); mask-image: linear-gradient(transparent 14%, #000 28%, #000 56%, transparent 70%); }
+.mist i:nth-child(3) { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); -webkit-mask-image: linear-gradient(transparent 28%, #000 42%, #000 70%, transparent 84%); mask-image: linear-gradient(transparent 28%, #000 42%, #000 70%, transparent 84%); }
+.mist i:nth-child(4) { -webkit-backdrop-filter: blur(4.5px); backdrop-filter: blur(4.5px); -webkit-mask-image: linear-gradient(transparent 42%, #000 56%, #000 84%, transparent 98%); mask-image: linear-gradient(transparent 42%, #000 56%, #000 84%, transparent 98%); }
+.mist i:nth-child(5) { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); -webkit-mask-image: linear-gradient(transparent 56%, #000 70%); mask-image: linear-gradient(transparent 56%, #000 70%); }
+.mist i:nth-child(6) { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(transparent 70%, #000 84%); mask-image: linear-gradient(transparent 70%, #000 84%); }
+.is-weak .mist { display: none; }
+@media (prefers-reduced-transparency: reduce) { .mist { display: none; } }
+@media print { .mist { display: none; } }
